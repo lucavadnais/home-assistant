@@ -1,9 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Group } from './RenderSettings'
 import { typeLabel } from '../ha/devices'
 
 // Furthest the house can slide, as a fraction of the screen width
 const MAX_SHIFT = 0.35
+// How far one press of a remote's (or keyboard's) left/right arrow slides the house
+const KEY_STEP = 0.05
+
+const FOCUSABLE = 'button:not(:disabled), input:not(:disabled)'
+// Back / Escape on a keyboard and on TV remotes (Android TV, webOS 461, Tizen 10009)
+const isBack = (e) => ['Escape', 'GoBack', 'BrowserBack'].includes(e.key) || [461, 10009].includes(e.keyCode)
 
 // Gear button, top-left, opening the display options: neighbouring buildings shown or not,
 // where the house sits on screen (to keep it clear of the side column), lite mode,
@@ -18,9 +24,51 @@ export default function DisplaySettings({
   // The types Home Assistant has, plus any ticked one it hasn't (yet) so it can still be unticked
   const offered = [...availableTypes, ...shownTypes.filter((t) => !availableTypes.includes(t))]
   const [open, setOpen] = useState(false)
+  const toggleRef = useRef(null)
+  const panelRef = useRef(null)
+
+  // Opening moves focus into the panel, on the lite mode's current option (the setting a TV
+  // most likely needs), so a remote's arrows land on the options right away
+  useEffect(() => {
+    if (!open) return
+    const panel = panelRef.current
+    ;(panel?.querySelector('.lite-group .active') ?? panel?.querySelector(FOCUSABLE))?.focus()
+  }, [open])
+
+  const close = () => {
+    setOpen(false)
+    toggleRef.current?.focus()
+  }
+  const onPanelKeyDown = (e) => {
+    if (!isBack(e)) return
+    e.preventDefault()
+    e.stopPropagation()
+    close()
+  }
+
+  // A range input keeps every arrow key to itself, which traps a TV remote on it: left/right
+  // slide by a usable step, up/down leave for the control above or below (not the Centrer
+  // button beside it).
+  const onShiftKeyDown = (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault()
+      const next = viewShift + (e.key === 'ArrowRight' ? KEY_STEP : -KEY_STEP)
+      onViewShiftChange(Math.round(Math.max(-MAX_SHIFT, Math.min(MAX_SHIFT, next)) * 100) / 100)
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault()
+      const all = [...panelRef.current.querySelectorAll(FOCUSABLE)]
+      const row = e.currentTarget.closest('.view-shift')
+      const outside = all.filter((el) => !row.contains(el))
+      const before = all.filter((el, i) => i < all.indexOf(e.currentTarget) && !row.contains(el))
+      const target = e.key === 'ArrowUp' ? before[before.length - 1] : outside[before.length]
+      ;(target ?? toggleRef.current)?.focus()
+    }
+  }
+
   return (
     <div className="display-settings">
       <button
+        ref={toggleRef}
         className="chip display-toggle"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
@@ -33,7 +81,7 @@ export default function DisplaySettings({
         </svg>
       </button>
       {open && (
-        <div className="display-panel render-settings">
+        <div className="display-panel render-settings" ref={panelRef} onKeyDown={onPanelKeyDown}>
           <section className="display-help">
             <strong>
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -68,13 +116,24 @@ export default function DisplaySettings({
                 step={0.01}
                 value={viewShift}
                 onChange={(e) => onViewShiftChange(Number(e.target.value))}
+                onKeyDown={onShiftKeyDown}
                 aria-label="Position du plan, de gauche à droite"
               />
-              <button onClick={() => onViewShiftChange(0)} disabled={viewShift === 0}>Centrer</button>
+              <button
+                onClick={(e) => {
+                  // The button disables itself once centred, which would drop the focus to nowhere
+                  e.currentTarget.previousElementSibling.focus()
+                  onViewShiftChange(0)
+                }}
+                disabled={viewShift === 0}
+              >
+                Centrer
+              </button>
             </div>
           </fieldset>
           <Group
             title="Mode Lite (TV, appareils moins performant)"
+            className="lite-group"
             value={lite}
             onChange={onLiteChange}
             options={[

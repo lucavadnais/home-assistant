@@ -7,9 +7,9 @@ const MODE_LABELS = { day: 'Jour', night: 'Nuit' }
 const manualCount = (...choices) => choices.filter((c) => c !== 'auto').length
 
 // One setting: a title and a row of options; `value` (what is rendered now) is highlighted.
-export function Group({ title, value, onChange, options }) {
+export function Group({ title, value, onChange, options, className = '' }) {
   return (
-    <fieldset className="render-group">
+    <fieldset className={`render-group ${className}`}>
       <legend>{title}</legend>
       <div className="render-options">
         {options.map((o) => (
