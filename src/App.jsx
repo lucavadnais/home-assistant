@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Scene from './scene/Scene'
 import Overlay from './ui/Overlay'
 import { HOUSE } from './houses'
-import { DEFAULT_TYPES, homeDevices } from './ha/devices'
+import { DEFAULT_TYPES, areaTemperatures, homeDevices } from './ha/devices'
 import { currentSeason, seasonDate } from './scene/seasons'
 import useLiveWeather from './weather/useLiveWeather'
 import { isDaytime, minutesOf, sunPosition, sunTimes, useNow } from './weather/sun'
@@ -96,21 +96,43 @@ export default function App() {
     [devices, ha],
   )
 
+  // Room temperatures from Home Assistant; none while disconnected rather than a stale reading.
+  const temperatures = useMemo(
+    () => (ha.status === 'connected' ? areaTemperatures(ha.registry, ha.entities) : {}),
+    [ha.status, ha.registry, ha.entities],
+  )
+
+  // The device list, by Home Assistant area: [{ id, name, temperature, devices }], rooms sorted by name.
+  const deviceRooms = useMemo(() => {
+    const names = Object.fromEntries((ha.registry?.areas ?? []).map((a) => [a.area_id, a.name]))
+    const ids = [...new Set(devices.map((d) => d.area))]
+    return ids
+      .map((id) => ({
+        id,
+        name: names[id] ?? id,
+        temperature: temperatures[id] ?? null,
+        devices: devices.filter((d) => d.area === id),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+  }, [devices, temperatures, ha.registry])
+
   // The house's windows tied to rooms, each holding every device of its Home Assistant area.
   const windows = useMemo(
     () =>
-      HOUSE.rooms.map((r) => {
+      HOUSE.rooms.map((r, i) => {
         const inside = devices.filter((d) => d.area === r.area)
         return {
           ...r,
           id: r.id ?? r.area,
+          // Shown once per room, on its first window
+          temperature: HOUSE.rooms.findIndex((o) => o.area === r.area) === i ? temperatures[r.area] ?? null : null,
           // A tree, a speaker or a fan alone doesn't light the room: the glass only glows for the rest.
           on: inside.some((d) => d.on && d.glows && !d.tree),
           offline: inside.every((d) => d.offline),
           tree: inside.some((d) => d.tree && d.on),
         }
       }),
-    [devices],
+    [devices, temperatures],
   )
 
   // Any device on → switch the whole window off; otherwise switch it all on, so they stay in sync.
@@ -148,6 +170,7 @@ export default function App() {
       />
       {!CLEAN && <Overlay
         rooms={devices}
+        deviceRooms={deviceRooms}
         onToggle={toggleDevice}
         onAllOff={allOff}
         mode={mode}

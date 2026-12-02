@@ -15,7 +15,7 @@ import home6538 from './default'
 //                    frame?, trim?, id? (needed when an area has several windows) }]
 //   trees         entity ids drawn as a twinkling Christmas tree in their room's window
 //   Model         React component drawing everything: the house, its lot, its surroundings.
-//                 Props: rooms (the above, with on / offline / tree set from Home Assistant),
+//                 Props: rooms (the above, with on / offline / tree / temperature set from Home Assistant),
 //                 onToggle(id), season (SEASONS entry), wind (0–1), day, lite, showNeighbors,
 //                 neighborLit (for neighbours' windows). It draws each of `rooms` with RoomWindow.
 //

@@ -1,0 +1,11 @@
+{
+  "calendars": [
+    { "entity": "calendar.personnel", "name": "Personnel", "color": "#7fb2ff" },
+    { "entity": "calendar.travail", "name": "Travail", "color": "#b48cff" },
+    { "entity": "calendar.anniversaires", "name": "Anniversaires", "color": "#ff9ec7" }
+  ],
+  "taskLists": [
+    { "entity": "todo.mes_taches", "name": "Tâches", "color": "#7ee0a8" }
+  ],
+  "days": 14
+}

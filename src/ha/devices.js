@@ -30,6 +30,41 @@ const typeOf = (entityId, state) => {
 // then anything else, generic switches last (often a side option of another device).
 const rank = (type) => (type === 'light' ? 0 : type === 'switch:outlet' ? 1 : typeDomain(type) === 'switch' ? 3 : 2)
 
+// Temperature of each area, by area id: { office: { current: 20, target: 22, mode: 'heat' } }.
+// `current` comes from a temperature sensor placed there first, else from what an air conditioner
+// or thermostat there measures (climate entities' current_temperature); diagnostic sensors (a
+// plug's own heat) are left out. `target` and `mode` (the climate's state: 'heat', 'cool', 'off'…)
+// are set when the area has an air conditioner or thermostat.
+export function areaTemperatures(registry, states) {
+  if (!registry) return {}
+  const deviceArea = Object.fromEntries(registry.devices.map((d) => [d.id, d.area_id]))
+  const found = {}
+  const number = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : null)
+  for (const e of registry.entities) {
+    const s = states[e.entity_id]
+    const area = e.area_id ?? deviceArea[e.device_id]
+    if (!s || !area || e.disabled_by || e.entity_category) continue
+    const domain = domainOf(e.entity_id)
+    const room = (found[area] ??= { current: null, priority: Infinity, target: null, mode: null })
+    let value, priority
+    if (domain === 'sensor' && s.attributes.device_class === 'temperature') [value, priority] = [s.state, 0]
+    else if (domain === 'climate') {
+      [value, priority] = [s.attributes.current_temperature, 1]
+      if (room.mode === null && s.state !== 'unavailable') {
+        room.mode = s.state
+        room.target = number(s.attributes.temperature)
+      }
+    } else continue
+    value = number(value)
+    if (value !== null && priority < room.priority) Object.assign(room, { current: value, priority })
+  }
+  return Object.fromEntries(
+    Object.entries(found)
+      .filter(([, r]) => r.current !== null || r.mode !== null)
+      .map(([area, { current, target, mode }]) => [area, { current, target, mode }]),
+  )
+}
+
 // Every switchable entity Home Assistant has in an area (its own, else its device's).
 // Settings / diagnostic entities are left out. `available` lists the types found, for the settings;
 // `devices` keeps the `shown` types, one entity per Home Assistant device.

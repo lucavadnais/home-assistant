@@ -4,13 +4,14 @@ Maquette 3D interactive pour piloter les lumières pièce par pièce. Chaque fen
 
 Construit avec React, Three.js ([react-three-fiber](https://github.com/pmndrs/react-three-fiber)) et Vite.
 
-![La maison en 3D un après-midi d'automne, avec l'agenda à gauche, et l'heure, la météo et la liste des appareils à droite](docs/screenshot.jpg)
+![La maison en 3D un après-midi, avec l'agenda à gauche, et l'heure, la météo et les appareils regroupés par pièce à droite](docs/screenshot.jpg)
 
 ## Fonctionnalités
 
-- **Lumières par pièce** : cliquer sur une fenêtre ou sur la liste pour allumer/éteindre, bouton « Tout éteindre ».
+- **Lumières par pièce** : cliquer sur une fenêtre ou sur la liste pour allumer/éteindre, bouton « Tout éteindre ». La liste des appareils est regroupée par pièce Home Assistant.
+- **Température** : la température de chaque pièce (un capteur de température rangé dans la pièce, sinon celle que mesure une clim ou un thermostat) s'affiche à côté de son nom et sous sa fenêtre, avec la consigne de la clim tant qu'elle n'est pas atteinte.
 - **Home Assistant** : les pièces liées à une entité reflètent son état en direct (y compris les changements faits depuis Google Home) et la contrôlent via WebSocket.
-- **Agenda** : les événements Google Agenda et les tâches Google Tasks avec une échéance (via Home Assistant) dans la carte en haut à gauche. Les tâches en retard restent sur aujourd'hui. Les calendriers et les listes de tâches se règlent dans [src/data/calendars.js](src/data/calendars.js).
+- **Agenda** : les événements Google Agenda et les tâches Google Tasks avec une échéance (via Home Assistant) dans la carte en haut à gauche. Les tâches en retard restent sur aujourd'hui. Les calendriers et les listes de tâches se règlent dans `agenda.json`, à la racine, qui n'est pas versionné : copier [agenda.example.json](agenda.example.json) et y mettre ses entités `calendar.*` et `todo.*` (avec un nom et une couleur chacune). Sans ce fichier, l'agenda est masqué.
 - **Horloge** : l'heure et la date en tête de la carte météo.
 - **Mode démo** : sans configuration, les lumières sont simulées localement.
 - **Ambiance** : jour / nuit, quatre saisons (la saison actuelle par défaut).
@@ -90,6 +91,12 @@ Pour servir l'app en continu sur le réseau local, depuis le Pi qui fait tourner
    Mettre l'IP du Pi et non `localhost` : l'URL est utilisée par le navigateur des autres appareils, pas par le Pi.
    Pour enregistrer dans nano : `Ctrl+O`, puis **Entrée** sans choisir de format (surtout pas « DOS Format »), puis `Ctrl+X` pour quitter.
 
+   Pour l'agenda, créer aussi `agenda.json` (lui non plus n'est pas versionné) à partir de l'exemple, puis y mettre ses calendriers :
+
+   ```bash
+   cp agenda.example.json agenda.json && nano agenda.json
+   ```
+
 3. Construire l'app dans un conteneur Node jetable (le résultat va dans `dist/`) :
 
    ```bash
@@ -120,7 +127,7 @@ src/
 │   ├── default/             Maison de l'auteur (6538) : maison, voisins, terrain, rue,
 │   │                        fenêtres et pièce Home Assistant liée (rooms.js)
 │   └── custom/              La vôtre, écrite par /build-house (ignorée par git)
-├── data/calendars.js        Calendriers et listes de tâches affichés
+├── data/calendars.js        Lecture d'agenda.json (calendriers et listes de tâches affichés)
 ├── ha/useHomeAssistant.js   Connexion WebSocket et commandes Home Assistant
 ├── ha/devices.js            Appareils de Home Assistant, leur type et leur pièce
 ├── weather/

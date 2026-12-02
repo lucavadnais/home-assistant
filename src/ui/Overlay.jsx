@@ -3,6 +3,7 @@ import CalendarWidget from './CalendarWidget'
 import DisplaySettings from './DisplaySettings'
 import RenderSettings from './RenderSettings'
 import StatusCard from './StatusCard'
+import Temperature from './Temperature'
 import WeatherWidget from './WeatherWidget'
 
 const HA_STATUS = {
@@ -34,7 +35,7 @@ function useMediaQuery(query) {
 const formatTime = (m) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`
 
 export default function Overlay({
-  rooms, onToggle, onAllOff, mode, modeChoice, onModeChoiceChange,
+  rooms, deviceRooms, onToggle, onAllOff, mode, modeChoice, onModeChoiceChange,
   daySpan, dayMinutes, onDayMinutesChange,
   season, seasonChoice, onSeasonChoiceChange,
   weatherChoice, onWeatherChoiceChange, weather, liveWeather, weatherError,
@@ -141,16 +142,26 @@ export default function Overlay({
         </button>
         <div className="rooms" hidden={!roomsOpen}>
           <StatusCard status={haStatus} onRetry={onHaRetry} />
-          {rooms.map((room) => (
-            <button
-              key={room.id}
-              className={`room ${room.on ? 'on' : ''} ${room.offline ? 'offline' : ''}`}
-              onClick={() => onToggle(room.id)}
-            >
-              <span className="dot" />
-              <span className="name">{room.name}</span>
-              <span className="state">{room.offline ? 'Hors ligne' : room.on ? 'Allumé' : 'Éteint'}</span>
-            </button>
+          {deviceRooms.map((group) => (
+            <section key={group.id} className="room-group" aria-label={group.name}>
+              <h3 className="room-group-title">
+                <span>{group.name}</span>
+                {group.temperature && <Temperature value={group.temperature} />}
+              </h3>
+              <div className="room-group-items">
+                {group.devices.map((room) => (
+                  <button
+                    key={room.id}
+                    className={`room ${room.on ? 'on' : ''} ${room.offline ? 'offline' : ''}`}
+                    onClick={() => onToggle(room.id)}
+                  >
+                    <span className="dot" />
+                    <span className="name">{room.name}</span>
+                    <span className="state">{room.offline ? 'Hors ligne' : room.on ? 'Allumé' : 'Éteint'}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
           ))}
         </div>
         <button className="chip danger all-off" onClick={onAllOff} disabled={lit === 0}>

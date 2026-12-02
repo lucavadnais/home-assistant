@@ -18,7 +18,8 @@ export const HA_ENABLED = Boolean(HA_URL && HA_TOKEN)
 export default function useHomeAssistant() {
   const [status, setStatus] = useState(HA_ENABLED ? 'connecting' : 'demo')
   const [entities, setEntities] = useState({})
-  // Entity and device registries: which area each entity sits in. null until first loaded.
+  // Entity, device and area registries: which area each entity sits in, and the areas' names.
+  // null until first loaded.
   const [registry, setRegistry] = useState(null)
   // Services by domain ({ light: { turn_on: …, … }, … }): tells which domains can be switched on/off
   const [services, setServices] = useState(null)
@@ -41,14 +42,15 @@ export default function useHomeAssistant() {
           Promise.all([
             conn.sendMessagePromise({ type: 'config/entity_registry/list' }),
             conn.sendMessagePromise({ type: 'config/device_registry/list' }),
-          ]).then(([entities, devices]) => { if (!cancelled) setRegistry({ entities, devices }) })
+            conn.sendMessagePromise({ type: 'config/area_registry/list' }),
+          ]).then(([entities, devices, areas]) => { if (!cancelled) setRegistry({ entities, devices, areas }) })
         loadRegistry()
         // The library reconnects on its own; mirror that in the status. Areas may change meanwhile.
         conn.addEventListener('disconnected', () => setStatus('disconnected'))
         conn.addEventListener('ready', () => { setStatus('connected'); loadRegistry() })
         unsubscribe = subscribeEntities(conn, setEntities)
         unsubscribeServices = subscribeServices(conn, setServices)
-        registryEvents = ['entity_registry_updated', 'device_registry_updated'].map((type) =>
+        registryEvents = ['entity_registry_updated', 'device_registry_updated', 'area_registry_updated'].map((type) =>
           conn.subscribeEvents(loadRegistry, type),
         )
       })

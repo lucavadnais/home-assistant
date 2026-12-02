@@ -63,7 +63,8 @@ export default function useCalendar(ha) {
   const [attempt, setAttempt] = useState(0)
   // Set by refresh(): the next load first syncs Home Assistant with Google
   const syncNext = useRef(false)
-  const connected = ha.status === 'connected'
+  // Nothing to show without agenda.json: the agenda stays hidden ('idle')
+  const connected = ha.status === 'connected' && CALENDARS.length + TASK_LISTS.length > 0
   // A calendar entity changes state when one of its events starts or ends: refresh then too.
   // A todo entity's state is its count of tasks left, so it changes whenever a task is added or done.
   const signature = [...CALENDARS, ...TASK_LISTS].map((c) => ha.entities[c.entity]?.last_changed).join()
@@ -80,7 +81,10 @@ export default function useCalendar(ha) {
       const tasks = TASK_LISTS.length
         ? ha.getTasks(TASK_LISTS.map((l) => l.entity), sync).catch(() => null)
         : null
-      return Promise.all([ha.getEvents(CALENDARS.map((c) => c.entity), AGENDA_DAYS, sync), tasks])
+      const calendars = CALENDARS.length
+        ? ha.getEvents(CALENDARS.map((c) => c.entity), AGENDA_DAYS, sync)
+        : Promise.resolve({})
+      return Promise.all([calendars, tasks])
         .then(([response, taskResponse]) => {
           if (cancelled || !response) return
           const calendarEvents = CALENDARS.flatMap((cal) =>

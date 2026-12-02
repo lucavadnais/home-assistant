@@ -6,3 +6,6 @@ dist
 # machine. To deploy your house from git, remove the src/houses/custom/ line in your own clone.
 src/houses/custom/
 house-photos/
+
+# What the agenda shows (copy agenda.example.json)
+agenda.json

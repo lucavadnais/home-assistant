@@ -1,9 +1,10 @@
 import { createContext, useContext, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Edges } from '@react-three/drei'
+import { Edges, Html } from '@react-three/drei'
 import { SILHOUETTES, barsTexture, silhouetteTexture, worldUvBox } from './textures'
 import { between, hash, random } from './chance'
+import Temperature from '../ui/Temperature'
 
 const WARM = new THREE.Color('#ffb85c')
 const UP = new THREE.Vector3(0, 1, 0)
@@ -325,9 +326,32 @@ export function RoomWindow({ room, onToggle }) {
           />
         </mesh>
         {room.tree && <ChristmasTree w={w} h={h} />}
+        {room.temperature != null && (
+          <RoomTemperature value={room.temperature} position={[0, -h / 2 - 0.3, 0.05]} rotationY={room.rotationY} />
+        )}
       </group>
       <pointLight ref={light} position={lightPos} color={WARM} intensity={0} distance={6} decay={2} />
     </group>
+  )
+}
+
+const cameraDir = new THREE.Vector3()
+
+// The room's temperature, in a small tag under its window. Kept on screen behind the panels
+// (z-index 0), and hidden while its wall faces away so it never shows through the house.
+function RoomTemperature({ value, position, rotationY }) {
+  const tag = useRef()
+  const normal = useMemo(() => new THREE.Vector3(0, 0, 1).applyAxisAngle(UP, rotationY), [rotationY])
+  useFrame(({ camera }) => {
+    const facing = camera.getWorldDirection(cameraDir).dot(normal) < -0.05
+    if (tag.current && tag.current.dataset.facing !== String(facing)) tag.current.dataset.facing = String(facing)
+  })
+  return (
+    <Html position={position} center zIndexRange={[0, 0]}>
+      <div ref={tag} className="room-temp" data-facing="true">
+        <Temperature value={value} />
+      </div>
+    </Html>
   )
 }
 
