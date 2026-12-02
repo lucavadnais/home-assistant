@@ -3,7 +3,7 @@ import CalendarWidget from './CalendarWidget'
 import DisplaySettings from './DisplaySettings'
 import RenderSettings from './RenderSettings'
 import StatusCard from './StatusCard'
-import Temperature from './Temperature'
+import Temperature, { MODES } from './Temperature'
 import WeatherWidget from './WeatherWidget'
 
 const HA_STATUS = {
@@ -157,7 +157,7 @@ export default function Overlay({
                   >
                     <span className="dot" />
                     <span className="name">{room.name}</span>
-                    <span className="state">{room.offline ? 'Hors ligne' : room.on ? 'Allumé' : 'Éteint'}</span>
+                    <span className="state">{room.offline ? 'Hors ligne' : room.mode ? MODES[room.mode] ?? room.mode : room.on ? 'Allumé' : 'Éteint'}</span>
                   </button>
                 ))}
               </div>

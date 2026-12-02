@@ -139,7 +139,8 @@ export default function App() {
   const toggleWindow = useCallback(
     (id) => {
       const area = windows.find((w) => w.id === id)?.area
-      const inside = devices.filter((d) => d.area === area && !d.offline)
+      // An air conditioner is left alone: switching a room's light must not stop its heating
+      const inside = devices.filter((d) => d.area === area && !d.offline && !d.mode)
       const entities = inside.map((d) => d.entity)
       if (inside.some((d) => d.on)) ha.turnOff(entities)
       else ha.turnOn(entities)
@@ -149,7 +150,7 @@ export default function App() {
 
   // Only devices Home Assistant reports as on are `on`, so this never targets an offline light.
   const allOff = useCallback(() => {
-    ha.turnOff(devices.filter((d) => d.on).map((d) => d.entity))
+    ha.turnOff(devices.filter((d) => d.on && !d.mode).map((d) => d.entity))
   }, [devices, ha])
 
   return (

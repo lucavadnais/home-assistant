@@ -256,20 +256,24 @@ button.chip:hover { background: var(--glass-hover); border-color: rgba(255, 255,
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 .room-group-title {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
   margin: 0; padding: 0 4px;
   font-size: 12px; font-weight: 600;
   color: var(--muted); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 .room-group-title .temp { font-size: 13px; }
 /* A room's temperature (ui/Temperature.jsx): current, then the climate's target coloured by mode. */
-.temp { display: inline-flex; align-items: baseline; gap: 6px; color: var(--text); white-space: nowrap; }
+.temp { display: inline-flex; align-items: center; gap: 6px; line-height: 1; color: var(--text); white-space: nowrap; }
 .temp-target { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-weight: 600; }
-.temp-target svg { opacity: 0.8; }
+/* Digits sit above the middle of the line box: nudge the arrow down to their middle. */
+.temp-target svg { opacity: 0.8; position: relative; top: 0.08em; }
 .temp-target.mode-heat { color: var(--warm); }
 .temp-target.mode-cool { color: #8ecbff; }
 .temp-target.mode-off { opacity: 0.75; }
 .temp-off { margin-left: 3px; font-size: 0.85em; font-weight: 500; }
+.temp-icon { flex: none; width: 1.45em; height: 1.45em; margin: -0.25em -1px; }
+.temp-icon.mode-heat { color: var(--warm); filter: drop-shadow(0 0 4px rgba(255, 184, 92, 0.6)); }
+.temp-icon.mode-cool { width: 1.1em; height: 1.1em; margin: 0; color: #8ecbff; filter: drop-shadow(0 0 4px rgba(142, 203, 255, 0.6)); }
 .room-group-items { display: flex; flex-direction: column; gap: 6px; }
 /* Rows inside the card: no glass of their own (it would stack on the card's), just a tint. */
 .room-group .room {
@@ -406,7 +410,8 @@ button.chip:hover { background: var(--glass-hover); border-color: rgba(255, 255,
 
 /* A room's temperature, in a tag under its window in the 3D scene (scene/parts.jsx). */
 .room-temp {
-  padding: 2px 8px; border-radius: 999px;
+  display: flex; align-items: center; line-height: 1;
+  padding: 5px 9px; border-radius: 999px;
   font-size: 12px; font-weight: 600; white-space: nowrap;
   color: var(--text); pointer-events: none; user-select: none;
   background: var(--glass-strong);

@@ -59,7 +59,7 @@ Chaque maison est un module au même format ([src/houses/index.js](src/houses/in
    VITE_HA_TOKEN=<votre jeton>
    ```
 
-3. Dans Home Assistant, ranger chaque lumière et prise dans sa pièce (« area »). L'app liste les appareils de Home Assistant qui sont dans une pièce et qui s'allument et s'éteignent ; les types affichés (par défaut les lumières et les prises) se choisissent dans l'engrenage (Affichage → Appareils affichés). Chaque fenêtre cliquable de la maison (`rooms` du module, [src/houses/default/rooms.js](src/houses/default/rooms.js) pour la maison d'origine) est liée à une pièce par son `area` (par ex. `'living_room'`). Un clic sur la fenêtre allume ou éteint tous les appareils de la pièce.
+3. Dans Home Assistant, ranger chaque lumière et prise dans sa pièce (« area »). L'app liste les appareils de Home Assistant qui sont dans une pièce et qui s'allument et s'éteignent ; les types affichés (par défaut les lumières, les prises et les clims ou thermostats) se choisissent dans l'engrenage (Affichage → Appareils affichés). Chaque fenêtre cliquable de la maison (`rooms` du module, [src/houses/default/rooms.js](src/houses/default/rooms.js) pour la maison d'origine) est liée à une pièce par son `area` (par ex. `'living_room'`). Un clic sur la fenêtre allume ou éteint tous les appareils de la pièce, sauf la clim, qui se commande depuis la liste (« Tout éteindre » la laisse aussi tranquille).
 4. Relancer `npm run dev`.
 
 Le statut de connexion s'affiche dans la barre du haut (Mode démo, Connecté, Reconnexion…, Jeton refusé, Injoignable). Les services `homeassistant.toggle` / `turn_off` sont utilisés, donc n'importe quel domaine fonctionne (`light`, `switch`, prises Tuya, etc.).

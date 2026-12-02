@@ -2,8 +2,8 @@
 // when it has one ('light', 'switch:outlet', 'media_player:speaker', …). Only domains whose
 // services can switch them on and off are kept, so new kinds of device show up on their own.
 
-// Shown until the settings say otherwise: what the UI always showed.
-export const DEFAULT_TYPES = ['light', 'switch:outlet']
+// Shown until the settings say otherwise: lights, sockets and air conditioners / thermostats.
+export const DEFAULT_TYPES = ['light', 'switch:outlet', 'climate']
 
 // Shown as Home Assistant names it: domain, then device class ('switch · outlet').
 export const typeLabel = (type) => type.replace(':', ' · ').replaceAll('_', ' ')
@@ -108,6 +108,8 @@ export function homeDevices(registry, states, services, shown, trees) {
         offline: s.state === 'unavailable',
         glows: GLOWING_DOMAINS.includes(typeDomain(type)),
         tree: trees.includes(e.entity_id),
+        // An air conditioner or thermostat: its state is its mode ('heat', 'cool', 'off'…)
+        mode: typeDomain(type) === 'climate' ? s.state : undefined,
       }
     })
     .sort((a, b) => a.name.localeCompare(b.name))
